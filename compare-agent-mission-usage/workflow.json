@@ -1,0 +1,173 @@
+{
+  "id": "localMissionDemo",
+  "name": "NeoMundi - compare two fixture missions locally",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "1",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Fixture 1",
+      "id": "2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"missionId\": \"example\", \"measurementVersions\": [\"example-v1\"], \"steps\": [{\"kind\": \"model_call\", \"name\": \"classify\", \"tokenCount\": 151}]}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Manifest 1",
+      "id": "3",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "buildMission"
+      }
+    },
+    {
+      "name": "Fixture 2",
+      "id": "4",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"missionId\": \"example\", \"measurementVersions\": [\"example-v1\"], \"steps\": [{\"kind\": \"model_call\", \"name\": \"classify\", \"tokenCount\": 152}]}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Manifest 2",
+      "id": "5",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "operation": "buildMission"
+      }
+    },
+    {
+      "name": "Collect passes",
+      "id": "6",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ passes: [$('Manifest 1').first().json.manifest, $json.manifest] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Compare",
+      "id": "7",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "comparePasses"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fixture 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fixture 1": {
+      "main": [
+        [
+          {
+            "node": "Manifest 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manifest 1": {
+      "main": [
+        [
+          {
+            "node": "Fixture 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fixture 2": {
+      "main": [
+        [
+          {
+            "node": "Manifest 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manifest 2": {
+      "main": [
+        [
+          {
+            "node": "Collect passes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect passes": {
+      "main": [
+        [
+          {
+            "node": "Compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
